@@ -180,6 +180,27 @@ struct MacZonesCoreTests {
         #expect(decoded.showMenuBarIcon == true)
         #expect(decoded.edgeSnapEnabled == true)
         #expect(decoded.arrowKeyMode == .standardHalves)
+        #expect(decoded.checkForUpdatesAutomatically == true)
+        #expect(decoded.hasCompletedOnboarding == false)
+        #expect(decoded.overlayStyle == .systemGlass)
+        #expect(decoded.overlayAccent == .system)
+        #expect(decoded.overlayCornerRadius == 14.0)
+        #expect(decoded.showZoneLabels == true)
+        #expect(decoded.animateOverlays == true)
+    }
+
+    @Test("SemanticVersion parses tags and compares versions accurately")
+    func semanticVersionComparison() {
+        let v100 = SemanticVersion(parsing: "v1.0.0")
+        let v110 = SemanticVersion(parsing: "1.1.0")
+        let v1100 = SemanticVersion(parsing: "v1.10.0")
+        let v200 = SemanticVersion(parsing: "v2.0.0-beta.1")
+
+        #expect(v100 == SemanticVersion(major: 1, minor: 0, patch: 0))
+        #expect(v100! < v110!)
+        #expect(v110! < v1100!)
+        #expect(v1100! < v200!)
+        #expect(SemanticVersion(parsing: "not-a-version") == nil)
     }
 
     @Test("EdgeSnapDetector identifies corners, edges, bottom thirds, and ignores screen center")

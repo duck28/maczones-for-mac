@@ -148,6 +148,54 @@ public enum ModifierChoice: String, Codable, CaseIterable, Identifiable, Sendabl
     }
 }
 
+/// Native macOS visual style for drag-to-snap zone overlays.
+public enum OverlayStyle: String, Codable, CaseIterable, Identifiable, Sendable {
+    case systemGlass
+    case minimalOutline
+    case vividTinted
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .systemGlass: return "System Glass"
+        case .minimalOutline: return "Minimal Outline"
+        case .vividTinted: return "Vivid Tinted"
+        }
+    }
+
+    public var subtitle: String {
+        switch self {
+        case .systemGlass: return "Translucent macOS vibrancy material with hairline borders"
+        case .minimalOutline: return "Ultra-light frames that keep your desktop clear"
+        case .vividTinted: return "High-contrast accent tiles for fast visual scanning"
+        }
+    }
+}
+
+/// Accent color choice for zone highlights and snap previews.
+public enum OverlayAccent: String, Codable, CaseIterable, Identifiable, Sendable {
+    case system
+    case blue
+    case indigo
+    case teal
+    case orange
+    case graphite
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .system: return "System Accent"
+        case .blue: return "Blue"
+        case .indigo: return "Indigo"
+        case .teal: return "Teal"
+        case .orange: return "Orange"
+        case .graphite: return "Graphite"
+        }
+    }
+}
+
 /// Built-in PowerToys FancyZones-inspired layout presets.
 public enum BuiltInLayouts {
     public static let priorityGridID = UUID(uuidString: "11111111-1111-1111-1111-111111111101")!
@@ -278,8 +326,15 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
     public var hotkeysEnabled: Bool
     public var arrowKeyMode: ArrowKeyMode
     public var showZoneNumbers: Bool
+    public var showZoneLabels: Bool
     public var showMenuBarIcon: Bool
+    public var checkForUpdatesAutomatically: Bool
+    public var hasCompletedOnboarding: Bool
+    public var overlayStyle: OverlayStyle
+    public var overlayAccent: OverlayAccent
+    public var overlayCornerRadius: Double
     public var overlayOpacity: Double
+    public var animateOverlays: Bool
 
     public init(
         layouts: [ZoneLayout] = BuiltInLayouts.all,
@@ -294,8 +349,15 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
         hotkeysEnabled: Bool = true,
         arrowKeyMode: ArrowKeyMode = .standardHalves,
         showZoneNumbers: Bool = true,
+        showZoneLabels: Bool = true,
         showMenuBarIcon: Bool = true,
-        overlayOpacity: Double = 0.32
+        checkForUpdatesAutomatically: Bool = true,
+        hasCompletedOnboarding: Bool = false,
+        overlayStyle: OverlayStyle = .systemGlass,
+        overlayAccent: OverlayAccent = .system,
+        overlayCornerRadius: Double = 14.0,
+        overlayOpacity: Double = 0.32,
+        animateOverlays: Bool = true
     ) {
         self.layouts = layouts
         self.displayAssignments = displayAssignments
@@ -309,14 +371,23 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
         self.hotkeysEnabled = hotkeysEnabled
         self.arrowKeyMode = arrowKeyMode
         self.showZoneNumbers = showZoneNumbers
+        self.showZoneLabels = showZoneLabels
         self.showMenuBarIcon = showMenuBarIcon
+        self.checkForUpdatesAutomatically = checkForUpdatesAutomatically
+        self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.overlayStyle = overlayStyle
+        self.overlayAccent = overlayAccent
+        self.overlayCornerRadius = overlayCornerRadius
         self.overlayOpacity = overlayOpacity
+        self.animateOverlays = animateOverlays
     }
 
     private enum CodingKeys: String, CodingKey {
         case layouts, displayAssignments, defaultLayoutID, zoneSpacing, outerMargin
         case dragActivationModifier, multiZoneModifier, dragSnapEnabled, edgeSnapEnabled
-        case hotkeysEnabled, arrowKeyMode, showZoneNumbers, showMenuBarIcon, overlayOpacity
+        case hotkeysEnabled, arrowKeyMode, showZoneNumbers, showZoneLabels, showMenuBarIcon
+        case checkForUpdatesAutomatically, hasCompletedOnboarding, overlayStyle, overlayAccent, overlayCornerRadius
+        case overlayOpacity, animateOverlays
     }
 
     public init(from decoder: Decoder) throws {
@@ -333,8 +404,15 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
         hotkeysEnabled = try c.decodeIfPresent(Bool.self, forKey: .hotkeysEnabled) ?? true
         arrowKeyMode = try c.decodeIfPresent(ArrowKeyMode.self, forKey: .arrowKeyMode) ?? .standardHalves
         showZoneNumbers = try c.decodeIfPresent(Bool.self, forKey: .showZoneNumbers) ?? true
+        showZoneLabels = try c.decodeIfPresent(Bool.self, forKey: .showZoneLabels) ?? true
         showMenuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? true
+        checkForUpdatesAutomatically = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdatesAutomatically) ?? true
+        hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? false
+        overlayStyle = try c.decodeIfPresent(OverlayStyle.self, forKey: .overlayStyle) ?? .systemGlass
+        overlayAccent = try c.decodeIfPresent(OverlayAccent.self, forKey: .overlayAccent) ?? .system
+        overlayCornerRadius = try c.decodeIfPresent(Double.self, forKey: .overlayCornerRadius) ?? 14.0
         overlayOpacity = try c.decodeIfPresent(Double.self, forKey: .overlayOpacity) ?? 0.32
+        animateOverlays = try c.decodeIfPresent(Bool.self, forKey: .animateOverlays) ?? true
     }
 
     public func layout(for displayKey: String) -> ZoneLayout {

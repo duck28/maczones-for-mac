@@ -453,211 +453,389 @@ struct LayoutEditorView: View {
         uiState.selectedZoneID = updated.zones.first?.id
     }
 
-    // MARK: - Settings & Shortcuts View
+    // MARK: - Settings & Shortcuts View (macOS HIG Grouped Form)
 
     private var settingsView: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                GroupBox("Startup & System") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Toggle("Launch MacZones automatically at login", isOn: Binding(
-                            get: { manager.launchAtLoginEnabled },
-                            set: { manager.setLaunchAtLogin($0) }
-                        ))
+        Form {
+            Section("General & Startup") {
+                Toggle("Launch MacZones automatically at login", isOn: Binding(
+                    get: { manager.launchAtLoginEnabled },
+                    set: { manager.setLaunchAtLogin($0) }
+                ))
 
-                        Toggle("Show menu bar icon", isOn: Binding(
-                            get: { manager.config.showMenuBarIcon },
-                            set: { manager.setShowMenuBarIcon($0) }
-                        ))
-
-                        if !manager.config.showMenuBarIcon {
-                            Text("Menu bar icon is hidden. Press ⌃⌥⇧E or open MacZones from Spotlight / Applications anytime to return to this window.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        if manager.launchAtLoginRequiresApproval {
-                            HStack {
-                                Label("Approval required in System Settings → Login Items", systemImage: "exclamationmark.circle.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(.orange)
-                                Spacer()
-                                Button("Open Login Items") {
-                                    manager.openLoginItemsSettings()
-                                }
-                                .controlSize(.small)
-                            }
-                        }
-
-                        if let msg = manager.statusMessage, !msg.isEmpty {
-                            Text(msg)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(10)
-                }
-
-                GroupBox("Drag-to-Snap Behavior") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Toggle("Enable edge & corner drag snapping (Magnet-style)", isOn: Binding(
-                            get: { manager.config.edgeSnapEnabled },
-                            set: { manager.setEdgeSnapEnabled($0) }
-                        ))
-
-                        Text("Drag any window to the left/right edges for halves, top edge to maximize, corners for quarters, or bottom edge for thirds—no modifier key required.")
+                if manager.launchAtLoginRequiresApproval {
+                    HStack {
+                        Label("Approval required in System Settings → Login Items", systemImage: "exclamationmark.circle.fill")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        Divider()
-
-                        Toggle("Enable custom zones overlay while holding modifier", isOn: Binding(
-                            get: { manager.config.dragSnapEnabled },
-                            set: { manager.setDragSnapEnabled($0) }
-                        ))
-
-                        HStack {
-                            Text("Activation modifier (hold while dragging):")
-                            Spacer()
-                            Picker("", selection: Binding(
-                                get: { manager.config.dragActivationModifier },
-                                set: {
-                                    manager.config.dragActivationModifier = $0
-                                    manager.saveConfig()
-                                }
-                            )) {
-                                ForEach(ModifierChoice.allCases) { mod in
-                                    Text(mod.displayName).tag(mod)
-                                }
-                            }
-                            .frame(width: 160)
+                            .foregroundStyle(.orange)
+                        Spacer()
+                        Button("Open Login Items") {
+                            manager.openLoginItemsSettings()
                         }
-
-                        HStack {
-                            Text("Multi-zone span modifier (hold together):")
-                            Spacer()
-                            Picker("", selection: Binding(
-                                get: { manager.config.multiZoneModifier },
-                                set: {
-                                    manager.config.multiZoneModifier = $0
-                                    manager.saveConfig()
-                                }
-                            )) {
-                                ForEach(ModifierChoice.allCases) { mod in
-                                    Text(mod.displayName).tag(mod)
-                                }
-                            }
-                            .frame(width: 160)
-                        }
-
-                        Text("Hold \(manager.config.dragActivationModifier.displayName) while dragging to reveal your display's custom zones. Hold \(manager.config.multiZoneModifier.displayName) together to span across multiple adjacent zones.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        .controlSize(.small)
                     }
-                    .padding(10)
                 }
 
-                GroupBox("Spacing & Overlay Appearance") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Gap between zones: \(Int(manager.config.zoneSpacing)) pt")
-                                .frame(width: 210, alignment: .leading)
-                            Slider(value: Binding(
-                                get: { manager.config.zoneSpacing },
-                                set: {
-                                    manager.config.zoneSpacing = $0.rounded()
-                                    manager.saveConfig()
-                                }
-                            ), in: 0...32, step: 2)
-                        }
+                Toggle("Show menu bar icon", isOn: Binding(
+                    get: { manager.config.showMenuBarIcon },
+                    set: { manager.setShowMenuBarIcon($0) }
+                ))
 
-                        HStack {
-                            Text("Outer screen margin: \(Int(manager.config.outerMargin)) pt")
-                                .frame(width: 210, alignment: .leading)
-                            Slider(value: Binding(
-                                get: { manager.config.outerMargin },
-                                set: {
-                                    manager.config.outerMargin = $0.rounded()
-                                    manager.saveConfig()
-                                }
-                            ), in: 0...32, step: 2)
-                        }
-
-                        HStack {
-                            Text("Overlay opacity: \(Int((manager.config.overlayOpacity * 100).rounded()))%")
-                                .frame(width: 210, alignment: .leading)
-                            Slider(value: Binding(
-                                get: { manager.config.overlayOpacity },
-                                set: {
-                                    manager.config.overlayOpacity = $0
-                                    manager.saveConfig()
-                                }
-                            ), in: 0.15...0.65)
-                        }
-
-                        Toggle("Show zone numbers and labels in overlay", isOn: Binding(
-                            get: { manager.config.showZoneNumbers },
-                            set: {
-                                manager.config.showZoneNumbers = $0
-                                manager.saveConfig()
-                            }
-                        ))
-                    }
-                    .padding(10)
+                if !manager.config.showMenuBarIcon {
+                    Text("When hidden, press ⌃⌥⇧E or open MacZones from Spotlight / Applications anytime to return to Settings.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
-                GroupBox("Global Keyboard Shortcuts") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Toggle("Enable global keyboard shortcuts", isOn: Binding(
-                            get: { manager.config.hotkeysEnabled },
-                            set: { manager.setHotkeysEnabled($0) }
-                        ))
-
-                        HStack {
-                            Text("Arrow keys (⌃⌥← → ↑ ↓) behavior:")
-                            Spacer()
-                            Picker("", selection: Binding(
-                                get: { manager.config.arrowKeyMode },
-                                set: {
-                                    manager.config.arrowKeyMode = $0
-                                    manager.saveConfig()
-                                }
-                            )) {
-                                ForEach(ArrowKeyMode.allCases) { mode in
-                                    Text(mode.displayName).tag(mode)
-                                }
-                            }
-                            .frame(width: 260)
-                        }
-
-                        Divider()
-
-                        if manager.config.arrowKeyMode == .standardHalves {
-                            shortcutRow("Left / Right / Top / Bottom Half", keys: "⌃⌥←  ⌃⌥→  ⌃⌥↑  ⌃⌥↓")
-                        } else {
-                            shortcutRow("Previous / Next Zone", keys: "⌃⌥←  /  ⌃⌥→")
-                            shortcutRow("Next / Previous Display", keys: "⌃⌥↑  /  ⌃⌥↓")
-                        }
-                        shortcutRow("Quarters (TL / TR / BL / BR)", keys: "⌃⌥U  ⌃⌥I  ⌃⌥J  ⌃⌥K")
-                        shortcutRow("Thirds (Left / Center / Right)", keys: "⌃⌥D  ⌃⌥F  ⌃⌥G")
-                        shortcutRow("Two Thirds (First / Last)", keys: "⌃⌥E  /  ⌃⌥T")
-                        shortcutRow("Center / Maximize", keys: "⌃⌥C  /  ⌃⌥⏎")
-                        shortcutRow("Restore pre-snap frame (Undo)", keys: "⌃⌥⌫  or  ⌃⌥Z")
-
-                        Divider()
-
-                        shortcutRow("Snap directly to FancyZone 1 – 9", keys: "⌃⌥1  …  ⌃⌥9")
-                        shortcutRow("Cycle Previous / Next FancyZone", keys: "⌃⌥[  /  ⌃⌥]")
-                        shortcutRow("Move window to Previous / Next Display", keys: "⌃⌥⌘←  /  ⌃⌥⌘→")
-                        shortcutRow("Open Layout Editor", keys: "⌃⌥⇧E")
+                HStack {
+                    Text("Welcome Guide")
+                    Spacer()
+                    Button("Show Onboarding…") {
+                        manager.onOpenOnboardingRequested?()
                     }
-                    .padding(10)
+                    .controlSize(.small)
                 }
             }
-            .padding(20)
-            .frame(maxWidth: 720)
+
+            Section("Software Updates") {
+                Toggle("Check for updates automatically", isOn: Binding(
+                    get: { manager.config.checkForUpdatesAutomatically },
+                    set: { manager.setCheckForUpdatesAutomatically($0) }
+                ))
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Current Version: \(manager.updateChecker.currentVersionString)")
+                            .font(.subheadline)
+                        updateStatusCaption
+                    }
+                    Spacer()
+
+                    if let update = manager.updateChecker.availableUpdate {
+                        Button("Release Notes") {
+                            manager.updateChecker.openReleaseNotes(update)
+                        }
+                        .controlSize(.small)
+
+                        Button("Download \(update.version.description)") {
+                            manager.updateChecker.openDownload(update)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    } else {
+                        Button("Check Now") {
+                            manager.checkForUpdatesNow()
+                        }
+                        .controlSize(.small)
+                        .disabled(manager.updateChecker.state == .checking)
+                    }
+                }
+            }
+
+            Section("Snapping Behavior") {
+                Toggle("Edge & corner drag snapping (Magnet-style)", isOn: Binding(
+                    get: { manager.config.edgeSnapEnabled },
+                    set: { manager.setEdgeSnapEnabled($0) }
+                ))
+
+                Toggle("Custom zones overlay while holding modifier", isOn: Binding(
+                    get: { manager.config.dragSnapEnabled },
+                    set: { manager.setDragSnapEnabled($0) }
+                ))
+
+                Picker("Activation modifier", selection: Binding(
+                    get: { manager.config.dragActivationModifier },
+                    set: {
+                        manager.config.dragActivationModifier = $0
+                        manager.saveConfig()
+                    }
+                )) {
+                    ForEach(ModifierChoice.allCases) { mod in
+                        Text(mod.displayName).tag(mod)
+                    }
+                }
+
+                Picker("Multi-zone span modifier", selection: Binding(
+                    get: { manager.config.multiZoneModifier },
+                    set: {
+                        manager.config.multiZoneModifier = $0
+                        manager.saveConfig()
+                    }
+                )) {
+                    ForEach(ModifierChoice.allCases) { mod in
+                        Text(mod.displayName).tag(mod)
+                    }
+                }
+            }
+
+            Section("Overlay Appearance") {
+                // Live native preview of the selected style, accent, corner radius & opacity
+                overlayStylePreviewCard
+                    .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+
+                Picker("Overlay style", selection: Binding(
+                    get: { manager.config.overlayStyle },
+                    set: {
+                        manager.config.overlayStyle = $0
+                        manager.saveConfig()
+                    }
+                )) {
+                    ForEach(OverlayStyle.allCases) { style in
+                        Text(style.displayName).tag(style)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                HStack {
+                    Text("Highlight accent")
+                    Spacer()
+                    HStack(spacing: 8) {
+                        ForEach(OverlayAccent.allCases) { accent in
+                            let selected = manager.config.overlayAccent == accent
+                            Button {
+                                manager.config.overlayAccent = accent
+                                manager.saveConfig()
+                            } label: {
+                                Circle()
+                                    .fill(accent.swiftUIColor)
+                                    .frame(width: 18, height: 18)
+                                    .overlay(
+                                        Circle()
+                                            .strokeBorder(Color.white, lineWidth: selected ? 2 : 0)
+                                    )
+                                    .overlay(
+                                        Circle()
+                                            .strokeBorder(Color.primary.opacity(selected ? 0.55 : 0.16), lineWidth: 1)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                            .help(accent.displayName)
+                        }
+                    }
+                }
+
+                HStack {
+                    Text("Corner radius")
+                    Spacer()
+                    Slider(value: Binding(
+                        get: { manager.config.overlayCornerRadius },
+                        set: {
+                            manager.config.overlayCornerRadius = $0.rounded()
+                            manager.saveConfig()
+                        }
+                    ), in: 6...24, step: 2)
+                    .frame(width: 220)
+                    Text("\(Int(manager.config.overlayCornerRadius)) pt")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(width: 42, alignment: .trailing)
+                }
+
+                HStack {
+                    Text("Gap between zones")
+                    Spacer()
+                    Slider(value: Binding(
+                        get: { manager.config.zoneSpacing },
+                        set: {
+                            manager.config.zoneSpacing = $0.rounded()
+                            manager.saveConfig()
+                        }
+                    ), in: 0...32, step: 2)
+                    .frame(width: 220)
+                    Text("\(Int(manager.config.zoneSpacing)) pt")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(width: 42, alignment: .trailing)
+                }
+
+                HStack {
+                    Text("Outer screen margin")
+                    Spacer()
+                    Slider(value: Binding(
+                        get: { manager.config.outerMargin },
+                        set: {
+                            manager.config.outerMargin = $0.rounded()
+                            manager.saveConfig()
+                        }
+                    ), in: 0...32, step: 2)
+                    .frame(width: 220)
+                    Text("\(Int(manager.config.outerMargin)) pt")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(width: 42, alignment: .trailing)
+                }
+
+                HStack {
+                    Text("Overlay opacity")
+                    Spacer()
+                    Slider(value: Binding(
+                        get: { manager.config.overlayOpacity },
+                        set: {
+                            manager.config.overlayOpacity = $0
+                            manager.saveConfig()
+                        }
+                    ), in: 0.15...0.65)
+                    .frame(width: 220)
+                    Text("\(Int((manager.config.overlayOpacity * 100).rounded()))%")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(width: 42, alignment: .trailing)
+                }
+
+                Toggle("Show zone numbers", isOn: Binding(
+                    get: { manager.config.showZoneNumbers },
+                    set: {
+                        manager.config.showZoneNumbers = $0
+                        manager.saveConfig()
+                    }
+                ))
+
+                Toggle("Show zone labels", isOn: Binding(
+                    get: { manager.config.showZoneLabels },
+                    set: {
+                        manager.config.showZoneLabels = $0
+                        manager.saveConfig()
+                    }
+                ))
+
+                Toggle("Animate zone transitions", isOn: Binding(
+                    get: { manager.config.animateOverlays },
+                    set: {
+                        manager.config.animateOverlays = $0
+                        manager.saveConfig()
+                    }
+                ))
+            }
+
+            Section("Global Keyboard Shortcuts") {
+                Toggle("Enable global keyboard shortcuts", isOn: Binding(
+                    get: { manager.config.hotkeysEnabled },
+                    set: { manager.setHotkeysEnabled($0) }
+                ))
+
+                Picker("Arrow keys (⌃⌥← → ↑ ↓)", selection: Binding(
+                    get: { manager.config.arrowKeyMode },
+                    set: {
+                        manager.config.arrowKeyMode = $0
+                        manager.saveConfig()
+                    }
+                )) {
+                    ForEach(ArrowKeyMode.allCases) { mode in
+                        Text(mode.displayName).tag(mode)
+                    }
+                }
+
+                if manager.config.arrowKeyMode == .standardHalves {
+                    shortcutRow("Left / Right / Top / Bottom Half", keys: "⌃⌥←  ⌃⌥→  ⌃⌥↑  ⌃⌥↓")
+                } else {
+                    shortcutRow("Previous / Next Zone", keys: "⌃⌥←  /  ⌃⌥→")
+                    shortcutRow("Next / Previous Display", keys: "⌃⌥↑  /  ⌃⌥↓")
+                }
+                shortcutRow("Quarters (TL / TR / BL / BR)", keys: "⌃⌥U  ⌃⌥I  ⌃⌥J  ⌃⌥K")
+                shortcutRow("Thirds (Left / Center / Right)", keys: "⌃⌥D  ⌃⌥F  ⌃⌥G")
+                shortcutRow("Two Thirds (First / Last)", keys: "⌃⌥E  /  ⌃⌥T")
+                shortcutRow("Center / Maximize", keys: "⌃⌥C  /  ⌃⌥⏎")
+                shortcutRow("Restore pre-snap frame (Undo)", keys: "⌃⌥⌫  or  ⌃⌥Z")
+                shortcutRow("Snap directly to FancyZone 1 – 9", keys: "⌃⌥1  …  ⌃⌥9")
+                shortcutRow("Cycle Previous / Next FancyZone", keys: "⌃⌥[  /  ⌃⌥]")
+                shortcutRow("Move window to Previous / Next Display", keys: "⌃⌥⌘←  /  ⌃⌥⌘→")
+                shortcutRow("Open Layout Editor & Settings", keys: "⌃⌥⇧E")
+            }
         }
-        .frame(maxWidth: .infinity)
+        .formStyle(.grouped)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private var updateStatusCaption: some View {
+        switch manager.updateChecker.state {
+        case .idle:
+            Text("Checks GitHub Releases (duck28/maczones-for-mac)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .checking:
+            Text("Checking for updates…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .upToDate(let date):
+            Text("Up to date • Last checked \(date.formatted(date: .omitted, time: .shortened))")
+                .font(.caption)
+                .foregroundStyle(.green)
+        case .updateAvailable(let update):
+            Text("MacZones \(update.version.description) is available")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Color.accentColor)
+        case .failed(let message):
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(.orange)
+        }
+    }
+
+    private var overlayStylePreviewCard: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.12, green: 0.18, blue: 0.34),
+                    Color(red: 0.19, green: 0.25, blue: 0.44),
+                    Color(red: 0.09, green: 0.13, blue: 0.24)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            HStack(spacing: max(4, CGFloat(manager.config.zoneSpacing) * 0.5)) {
+                StyledZoneTileView(
+                    number: 1,
+                    name: "Left",
+                    isHighlighted: false,
+                    style: manager.config.overlayStyle,
+                    accent: manager.config.overlayAccent,
+                    cornerRadius: max(4, CGFloat(manager.config.overlayCornerRadius) * 0.65),
+                    baseOpacity: manager.config.overlayOpacity,
+                    showNumber: manager.config.showZoneNumbers,
+                    showLabel: manager.config.showZoneLabels,
+                    isCompactPreview: true
+                )
+                .frame(maxWidth: .infinity)
+
+                StyledZoneTileView(
+                    number: 2,
+                    name: "Active Zone",
+                    isHighlighted: true,
+                    style: manager.config.overlayStyle,
+                    accent: manager.config.overlayAccent,
+                    cornerRadius: max(4, CGFloat(manager.config.overlayCornerRadius) * 0.65),
+                    baseOpacity: manager.config.overlayOpacity,
+                    showNumber: manager.config.showZoneNumbers,
+                    showLabel: manager.config.showZoneLabels,
+                    isCompactPreview: true
+                )
+                .frame(maxWidth: .infinity)
+                .layoutPriority(1)
+
+                StyledZoneTileView(
+                    number: 3,
+                    name: "Right",
+                    isHighlighted: false,
+                    style: manager.config.overlayStyle,
+                    accent: manager.config.overlayAccent,
+                    cornerRadius: max(4, CGFloat(manager.config.overlayCornerRadius) * 0.65),
+                    baseOpacity: manager.config.overlayOpacity,
+                    showNumber: manager.config.showZoneNumbers,
+                    showLabel: manager.config.showZoneLabels,
+                    isCompactPreview: true
+                )
+                .frame(maxWidth: .infinity)
+            }
+            .padding(10)
+        }
+        .frame(height: 96)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75)
+        )
     }
 
     private func shortcutRow(_ title: String, keys: String) -> some View {
@@ -665,14 +843,7 @@ struct LayoutEditorView: View {
             Text(title)
                 .font(.subheadline)
             Spacer()
-            Text(keys)
-                .font(.system(.caption, design: .monospaced).weight(.semibold))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(Color.primary.opacity(0.08))
-                )
+            KeycapPill(keys: keys)
         }
     }
 }

@@ -16,8 +16,12 @@ struct MenuBarView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: 12) {
             headerSection
+
+            if let update = manager.updateChecker.availableUpdate {
+                updateBanner(update)
+            }
 
             if !manager.accessibilityTrusted {
                 permissionBanner
@@ -28,19 +32,25 @@ struct MenuBarView: View {
             }
 
             if let display = activeDisplay {
-                layoutGridSection(for: display)
-                quickZonesSection(for: display)
+                sectionCard {
+                    layoutGridSection(for: display)
+                    Divider().padding(.vertical, 2)
+                    quickZonesSection(for: display)
+                }
             }
 
-            Divider()
-            standardSnapSection
-            Divider()
-            quickTogglesSection
-            Divider()
+            sectionCard {
+                standardSnapSection
+            }
+
+            sectionCard {
+                quickTogglesSection
+            }
+
             footerSection
         }
         .padding(14)
-        .frame(width: 356)
+        .frame(width: 360)
         .onAppear {
             manager.refreshDisplays()
             manager.refreshAccessibilityStatus()
@@ -51,22 +61,75 @@ struct MenuBarView: View {
         }
     }
 
+    private func sectionCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            content()
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.primary.opacity(0.04))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75)
+                )
+        )
+    }
+
     private var headerSection: some View {
         HStack(spacing: 10) {
-            AppIconBadgeView(size: 30)
+            AppIconBadgeView(size: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text("MacZones")
-                    .font(.headline)
+                    .font(.system(.headline, design: .rounded))
                 Text("Edges snap • Hold \(manager.config.dragActivationModifier.symbol) for custom zones")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Circle()
-                .fill(manager.accessibilityTrusted ? Color.green : Color.orange)
-                .frame(width: 8, height: 8)
-                .help(manager.accessibilityTrusted ? "Accessibility Enabled" : "Accessibility Permission Required")
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(manager.accessibilityTrusted ? Color.green : Color.orange)
+                    .frame(width: 7, height: 7)
+                Text(manager.accessibilityTrusted ? "Active" : "Setup")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule(style: .continuous).fill(Color.primary.opacity(0.06)))
         }
+    }
+
+    private func updateBanner(_ update: AvailableUpdate) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.title3)
+                .foregroundStyle(Color.accentColor)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("MacZones \(update.version.description) Available")
+                    .font(.subheadline.weight(.semibold))
+                Text("A newer release is ready on GitHub.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Download") {
+                manager.updateChecker.openDownload(update)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.accentColor.opacity(0.11))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.32), lineWidth: 0.75)
+                )
+        )
     }
 
     private var permissionBanner: some View {
@@ -74,12 +137,12 @@ struct MenuBarView: View {
             Label("Accessibility Permission Required", systemImage: "exclamationmark.triangle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.orange)
-            Text("MacZones needs Accessibility access to detect window drags and snap windows. If MacZones is already listed after an update, remove it (−) and re-add it.")
+            Text("Enable MacZones in Accessibility Settings to snap windows. If already listed after an update, remove it (−) and re-add it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                Button("Open Accessibility Settings") {
+                Button("Open Settings") {
                     manager.requestAccessibilityPermission()
                 }
                 .buttonStyle(.borderedProminent)
@@ -95,11 +158,11 @@ struct MenuBarView: View {
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.orange.opacity(0.12))
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.orange.opacity(0.1))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(Color.orange.opacity(0.35), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.orange.opacity(0.32), lineWidth: 0.75)
                 )
         )
     }
@@ -115,6 +178,7 @@ struct MenuBarView: View {
             }
         }
         .pickerStyle(.segmented)
+        .labelsHidden()
     }
 
     private func layoutGridSection(for display: DisplayDescriptor) -> some View {
@@ -130,6 +194,7 @@ struct MenuBarView: View {
                 }
                 .buttonStyle(.borderless)
                 .font(.caption)
+                .foregroundStyle(Color.accentColor)
             }
 
             let columns = [
@@ -146,7 +211,7 @@ struct MenuBarView: View {
                     } label: {
                         VStack(spacing: 3) {
                             LayoutThumbnailView(layout: layout, isSelected: isSelected)
-                                .frame(height: 40)
+                                .frame(height: 38)
                             Text(layout.name)
                                 .font(.caption2.weight(isSelected ? .semibold : .regular))
                                 .lineLimit(1)
@@ -154,8 +219,8 @@ struct MenuBarView: View {
                         }
                         .padding(4)
                         .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(isSelected ? Color.accentColor.opacity(0.1) : Color.clear)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(isSelected ? Color.accentColor.opacity(0.11) : Color.clear)
                         )
                     }
                     .buttonStyle(.plain)
@@ -199,7 +264,6 @@ struct MenuBarView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-            // Row 1: Halves + Maximize + Center
             HStack(spacing: 5) {
                 standardSnapButton(.leftHalf, icon: "rectangle.lefthalf.filled")
                 standardSnapButton(.rightHalf, icon: "rectangle.righthalf.filled")
@@ -209,7 +273,6 @@ struct MenuBarView: View {
                 standardSnapButton(.maximize, icon: "arrow.up.left.and.arrow.down.right")
             }
 
-            // Row 2: Quarters + Thirds
             HStack(spacing: 5) {
                 standardSnapButton(.topLeftQuarter, icon: "rectangle.inset.topleft.filled")
                 standardSnapButton(.topRightQuarter, icon: "rectangle.inset.topright.filled")
@@ -235,56 +298,35 @@ struct MenuBarView: View {
 
     private var quickTogglesSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Toggle(isOn: Binding(
-                get: { manager.config.edgeSnapEnabled },
-                set: { manager.setEdgeSnapEnabled($0) }
-            )) {
-                Text("Edge & corner snapping")
-                    .font(.subheadline)
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-
-            Toggle(isOn: Binding(
-                get: { manager.config.dragSnapEnabled },
-                set: { manager.setDragSnapEnabled($0) }
-            )) {
-                Text("Custom zones on drag (\(manager.config.dragActivationModifier.displayName))")
-                    .font(.subheadline)
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-
-            Toggle(isOn: Binding(
-                get: { manager.config.hotkeysEnabled },
-                set: { manager.setHotkeysEnabled($0) }
-            )) {
-                Text("Global keyboard shortcuts (⌃⌥)")
-                    .font(.subheadline)
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-
-            Toggle(isOn: Binding(
-                get: { manager.launchAtLoginEnabled },
-                set: { manager.setLaunchAtLogin($0) }
-            )) {
-                Text("Launch at Login")
-                    .font(.subheadline)
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-
-            Toggle(isOn: Binding(
-                get: { manager.config.showMenuBarIcon },
-                set: { manager.setShowMenuBarIcon($0) }
-            )) {
-                Text("Show Menu Bar Icon")
-                    .font(.subheadline)
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .help("When hidden, press ⌃⌥⇧E or reopen MacZones from Spotlight/Applications to open settings.")
+            toggleRow(
+                "Edge & corner snapping",
+                isOn: Binding(
+                    get: { manager.config.edgeSnapEnabled },
+                    set: { manager.setEdgeSnapEnabled($0) }
+                )
+            )
+            toggleRow(
+                "Custom zones on drag (\(manager.config.dragActivationModifier.symbol))",
+                isOn: Binding(
+                    get: { manager.config.dragSnapEnabled },
+                    set: { manager.setDragSnapEnabled($0) }
+                )
+            )
+            toggleRow(
+                "Launch at Login",
+                isOn: Binding(
+                    get: { manager.launchAtLoginEnabled },
+                    set: { manager.setLaunchAtLogin($0) }
+                )
+            )
+            toggleRow(
+                "Show Menu Bar Icon",
+                isOn: Binding(
+                    get: { manager.config.showMenuBarIcon },
+                    set: { manager.setShowMenuBarIcon($0) }
+                )
+            )
+            .help("When hidden, press ⌃⌥⇧E or reopen MacZones from Spotlight to open Settings.")
 
             if manager.launchAtLoginRequiresApproval {
                 Button("Approve in Login Items…") {
@@ -296,15 +338,33 @@ struct MenuBarView: View {
         }
     }
 
+    private func toggleRow(_ title: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            Text(title)
+                .font(.subheadline)
+        }
+        .toggleStyle(.switch)
+        .controlSize(.small)
+    }
+
     private var footerSection: some View {
-        HStack {
+        HStack(spacing: 8) {
             Button {
                 openEditor()
             } label: {
-                Label("Layout Editor & Settings…", systemImage: "slider.horizontal.3")
+                Label("Settings & Editor…", systemImage: "slider.horizontal.3")
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
+
+            Button {
+                manager.checkForUpdatesNow()
+            } label: {
+                Image(systemName: "arrow.triangle.2.circlepath")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .help("Check for Updates")
 
             Spacer()
 

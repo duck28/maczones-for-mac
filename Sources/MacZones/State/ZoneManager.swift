@@ -13,7 +13,10 @@ final class ZoneManager {
     var statusMessage: String?
 
     var onOpenEditorRequested: (() -> Void)?
+    var onOpenOnboardingRequested: (() -> Void)?
     var onMenuBarIconVisibilityChanged: ((Bool) -> Void)?
+
+    let updateChecker = UpdateChecker()
 
     private let store: ConfigStore
     private let windowEngine: AccessibilityWindowEngine
@@ -47,11 +50,13 @@ final class ZoneManager {
         setupControllers()
         observeDisplayChanges()
         startPermissionPollingIfNeeded()
+        updateChecker.startAutomaticChecks(enabled: config.checkForUpdatesAutomatically)
     }
 
     func stopServices() {
         permissionPollTask?.cancel()
         permissionPollTask = nil
+        updateChecker.stopAutomaticChecks()
         dragSnapController?.stop()
         hotKeyController?.unregisterAll()
         overlayController.hide()
@@ -222,6 +227,23 @@ final class ZoneManager {
         config.showMenuBarIcon = visible
         onMenuBarIconVisibilityChanged?(visible)
         saveConfig()
+    }
+
+    func setCheckForUpdatesAutomatically(_ enabled: Bool) {
+        config.checkForUpdatesAutomatically = enabled
+        updateChecker.startAutomaticChecks(enabled: enabled)
+        saveConfig()
+    }
+
+    func completeOnboarding() {
+        config.hasCompletedOnboarding = true
+        saveConfig()
+    }
+
+    func checkForUpdatesNow() {
+        Task { @MainActor [weak self] in
+            await self?.updateChecker.checkForUpdates(userInitiated: true)
+        }
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {

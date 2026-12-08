@@ -53,9 +53,46 @@ final class EditorWindowController {
 }
 
 @MainActor
+final class OnboardingWindowController {
+    private var window: NSWindow?
+    let uiState = OnboardingUIState()
+
+    func show(manager: ZoneManager) {
+        uiState.step = 0
+        if let existing = window {
+            existing.center()
+            existing.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let view = OnboardingView(manager: manager, uiState: uiState) { [weak self] in
+            self?.close()
+        }
+        let hostingController = NSHostingController(rootView: view)
+        let newWindow = NSWindow(contentViewController: hostingController)
+        newWindow.title = "Welcome to MacZones"
+        newWindow.setContentSize(NSSize(width: 560, height: 470))
+        newWindow.styleMask = [.titled, .closable]
+        newWindow.titlebarAppearsTransparent = true
+        newWindow.isReleasedWhenClosed = false
+        newWindow.center()
+        newWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+
+        self.window = newWindow
+    }
+
+    func close() {
+        window?.orderOut(nil)
+    }
+}
+
+@MainActor
 final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
     private let manager: ZoneManager
     private let editorController = EditorWindowController()
+    private let onboardingController = OnboardingWindowController()
     private let menuBarState = MenuBarUIState()
 
     private var statusItem: NSStatusItem?
@@ -85,6 +122,12 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
             self.editorController.show(manager: self.manager)
         }
 
+        manager.onOpenOnboardingRequested = { [weak self] in
+            guard let self else { return }
+            self.closePopover()
+            self.onboardingController.show(manager: self.manager)
+        }
+
         manager.onMenuBarIconVisibilityChanged = { [weak self] visible in
             guard let self else { return }
             if !visible {
@@ -100,6 +143,11 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
         if isSelfTestMode {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
                 self?.runAutomatedSelfTest()
+            }
+        } else if !manager.config.hasCompletedOnboarding {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                guard let self else { return }
+                self.onboardingController.show(manager: self.manager)
             }
         }
     }
@@ -211,7 +259,14 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
             failures.append("MenuBar button or popover missing")
         }
 
-        // 3. Verify LayoutEditorView opens, switches to Settings tab, and closes cleanly
+        // 3. Verify OnboardingView & LayoutEditorView render cleanly
+        onboardingController.show(manager: manager)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.06))
+        onboardingController.uiState.step = 2
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        onboardingController.close()
+        print("PASS: OnboardingView steps render cleanly")
+
         editorController.show(manager: manager)
         RunLoop.main.run(until: Date().addingTimeInterval(0.08))
         editorController.editorState.activeTab = .settings
@@ -219,7 +274,7 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
         editorController.editorState.activeTab = .editor
         RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         editorController.close()
-        print("PASS: LayoutEditorView & Settings tab render cleanly")
+        print("PASS: LayoutEditorView & HIG Settings tab render cleanly")
 
         // 4. Verify overlays, 200 rapid drag events, and hotkeys
         let result = manager.runRuntimeSelfTest()
