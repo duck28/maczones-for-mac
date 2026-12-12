@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Compact visual preview of a `ZoneLayout`.
 struct LayoutThumbnailView: View {
+    @Environment(\.themeAccent) private var themeAccent
     let layout: ZoneLayout
     var isSelected: Bool = false
     var showNumbers: Bool = true
@@ -16,7 +17,7 @@ struct LayoutThumbnailView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
                             .strokeBorder(
-                                isSelected ? Color.accentColor : Color.primary.opacity(0.15),
+                                isSelected ? themeAccent : Color.primary.opacity(0.15),
                                 lineWidth: isSelected ? 2 : 1
                             )
                     )
@@ -36,11 +37,11 @@ struct LayoutThumbnailView: View {
                     let _ = rect
 
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(isSelected ? Color.accentColor.opacity(0.28) : Color.secondary.opacity(0.22))
+                        .fill(isSelected ? themeAccent.opacity(0.28) : Color.secondary.opacity(0.22))
                         .overlay(
                             RoundedRectangle(cornerRadius: 3, style: .continuous)
                                 .strokeBorder(
-                                    isSelected ? Color.accentColor.opacity(0.85) : Color.secondary.opacity(0.45),
+                                    isSelected ? themeAccent.opacity(0.85) : Color.secondary.opacity(0.45),
                                     lineWidth: 1
                                 )
                         )
@@ -48,7 +49,7 @@ struct LayoutThumbnailView: View {
                             if showNumbers && tileW >= 14 && tileH >= 14 {
                                 Text("\(index + 1)")
                                     .font(.system(size: min(10, tileH * 0.55), weight: .semibold, design: .rounded))
-                                    .foregroundStyle(isSelected ? Color.accentColor : Color.primary.opacity(0.75))
+                                    .foregroundStyle(isSelected ? themeAccent : Color.primary.opacity(0.75))
                             }
                         }
                         .frame(width: tileW, height: tileH)

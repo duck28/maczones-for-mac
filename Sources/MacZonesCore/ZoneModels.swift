@@ -166,7 +166,7 @@ public enum OverlayStyle: String, Codable, CaseIterable, Identifiable, Sendable 
 
     public var subtitle: String {
         switch self {
-        case .systemGlass: return "Translucent macOS vibrancy material with hairline borders"
+        case .systemGlass: return "Translucent macOS vibrancy that follows Light/Dark mode, with hairline borders"
         case .minimalOutline: return "Ultra-light frames that keep your desktop clear"
         case .vividTinted: return "High-contrast accent tiles for fast visual scanning"
         }

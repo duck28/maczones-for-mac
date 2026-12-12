@@ -23,8 +23,8 @@ WORK_TMP="$(mktemp -d)"
 trap 'rm -rf "$WORK_TMP"' EXIT
 BINARIES=()
 for ARCH in "${ARCH_LIST[@]}"; do
-    swift build -c "$CONFIG" --triple "$ARCH-apple-macosx14.0" "${EXTRA_FLAGS[@]}"
-    BIN_SRC="$(swift build -c "$CONFIG" --triple "$ARCH-apple-macosx14.0" "${EXTRA_FLAGS[@]}" --show-bin-path)/MacZones"
+    swift build -c "$CONFIG" --triple "$ARCH-apple-macosx14.0" ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
+    BIN_SRC="$(swift build -c "$CONFIG" --triple "$ARCH-apple-macosx14.0" ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"} --show-bin-path)/MacZones"
     BIN_DST="$WORK_TMP/MacZones-$ARCH"
     cp "$BIN_SRC" "$BIN_DST"
     BINARIES+=("$BIN_DST")

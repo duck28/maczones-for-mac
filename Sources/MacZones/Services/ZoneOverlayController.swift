@@ -11,23 +11,32 @@ enum OverlayDisplayMode: Equatable {
 @MainActor
 final class OverlayScreenState {
     var mode: OverlayDisplayMode
-    var spacing: CGFloat
-    var outerMargin: CGFloat
-    var showNumbers: Bool
-    var overlayOpacity: Double
+    var spacing: CGFloat = 0
+    var outerMargin: CGFloat = 0
+    var showNumbers: Bool = true
+    var showLabels: Bool = true
+    var style: OverlayStyle = .systemGlass
+    var accent: OverlayAccent = .system
+    var cornerRadius: CGFloat = 14
+    var overlayOpacity: Double = 0.32
+    var animateOverlays: Bool = true
 
-    init(
-        mode: OverlayDisplayMode,
-        spacing: CGFloat,
-        outerMargin: CGFloat,
-        showNumbers: Bool,
-        overlayOpacity: Double
-    ) {
+    init(mode: OverlayDisplayMode, config: AppConfiguration) {
         self.mode = mode
-        self.spacing = spacing
-        self.outerMargin = outerMargin
-        self.showNumbers = showNumbers
-        self.overlayOpacity = overlayOpacity
+        apply(mode: mode, config: config)
+    }
+
+    func apply(mode: OverlayDisplayMode, config: AppConfiguration) {
+        self.mode = mode
+        spacing = CGFloat(config.zoneSpacing)
+        outerMargin = CGFloat(config.outerMargin)
+        showNumbers = config.showZoneNumbers
+        showLabels = config.showZoneLabels
+        style = config.overlayStyle
+        accent = config.overlayAccent
+        cornerRadius = CGFloat(config.overlayCornerRadius)
+        overlayOpacity = config.overlayOpacity
+        animateOverlays = config.animateOverlays
     }
 }
 
@@ -55,10 +64,7 @@ final class ZoneOverlayController {
             showPanel(
                 for: display,
                 mode: .zones(layout: layout, highlightedIndices: [], isMultiZoneSpan: false),
-                spacing: CGFloat(config.zoneSpacing),
-                outerMargin: CGFloat(config.outerMargin),
-                showNumbers: config.showZoneNumbers,
-                overlayOpacity: config.overlayOpacity
+                config: config
             )
         }
 
@@ -102,10 +108,7 @@ final class ZoneOverlayController {
         showPanel(
             for: display,
             mode: .singlePreview(rect: action.normalizedRect, title: action.displayName),
-            spacing: CGFloat(config.zoneSpacing),
-            outerMargin: CGFloat(config.outerMargin),
-            showNumbers: config.showZoneNumbers,
-            overlayOpacity: config.overlayOpacity
+            config: config
         )
 
         isVisible = true
@@ -127,16 +130,14 @@ final class ZoneOverlayController {
         display: DisplayDescriptor,
         layout: ZoneLayout,
         config: AppConfiguration,
-        durationSeconds: Double = 0.9
+        durationSeconds: Double = 0.9,
+        highlightedIndices: Set<Int> = []
     ) {
         hide()
         showPanel(
             for: display,
-            mode: .zones(layout: layout, highlightedIndices: [], isMultiZoneSpan: false),
-            spacing: CGFloat(config.zoneSpacing),
-            outerMargin: CGFloat(config.outerMargin),
-            showNumbers: config.showZoneNumbers,
-            overlayOpacity: config.overlayOpacity
+            mode: .zones(layout: layout, highlightedIndices: highlightedIndices, isMultiZoneSpan: false),
+            config: config
         )
         isVisible = true
         isShowingZonesOverlay = true
@@ -159,27 +160,14 @@ final class ZoneOverlayController {
     private func showPanel(
         for display: DisplayDescriptor,
         mode: OverlayDisplayMode,
-        spacing: CGFloat,
-        outerMargin: CGFloat,
-        showNumbers: Bool,
-        overlayOpacity: Double
+        config: AppConfiguration
     ) {
         let state: OverlayScreenState
         if let existing = states[display.id] {
-            existing.mode = mode
-            existing.spacing = spacing
-            existing.outerMargin = outerMargin
-            existing.showNumbers = showNumbers
-            existing.overlayOpacity = overlayOpacity
+            existing.apply(mode: mode, config: config)
             state = existing
         } else {
-            state = OverlayScreenState(
-                mode: mode,
-                spacing: spacing,
-                outerMargin: outerMargin,
-                showNumbers: showNumbers,
-                overlayOpacity: overlayOpacity
-            )
+            state = OverlayScreenState(mode: mode, config: config)
             states[display.id] = state
         }
 
@@ -228,16 +216,20 @@ private struct ZoneOverlayCanvasView: View {
                         )
                         let isHighlighted = highlightedIndices.contains(index)
 
-                        ZoneOverlayTile(
+                        StyledZoneTileView(
                             number: index + 1,
                             name: zone.name,
                             isHighlighted: isHighlighted,
+                            style: state.style,
+                            accent: state.accent,
+                            cornerRadius: state.cornerRadius,
+                            baseOpacity: state.overlayOpacity,
                             showNumber: state.showNumbers,
-                            baseOpacity: state.overlayOpacity
+                            showLabel: state.showLabels
                         )
                         .frame(width: rect.width, height: rect.height)
                         .position(x: rect.midX, y: rect.midY)
-                        .animation(.easeOut(duration: 0.12), value: isHighlighted)
+                        .animation(state.animateOverlays ? .easeOut(duration: 0.12) : nil, value: isHighlighted)
                     }
 
                     if isMultiZoneSpan,
@@ -251,15 +243,10 @@ private struct ZoneOverlayCanvasView: View {
                             spacing: state.spacing,
                             outerMargin: state.outerMargin
                         )
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(Color.accentColor, lineWidth: 3.5)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(Color.accentColor.opacity(0.14))
-                            )
+                        StyledSpanOutline(style: state.style, accent: state.accent, cornerRadius: state.cornerRadius)
                             .frame(width: combinedFrame.width, height: combinedFrame.height)
                             .position(x: combinedFrame.midX, y: combinedFrame.midY)
-                            .animation(.easeOut(duration: 0.12), value: combinedFrame)
+                            .animation(state.animateOverlays ? .easeOut(duration: 0.12) : nil, value: combinedFrame)
                     }
 
                 case .singlePreview(let normalizedRect, let title):
@@ -269,78 +256,23 @@ private struct ZoneOverlayCanvasView: View {
                         spacing: state.spacing,
                         outerMargin: state.outerMargin
                     )
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.accentColor.opacity(min(0.32, max(0.16, state.overlayOpacity * 0.75))))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(Color.accentColor.opacity(0.95), lineWidth: 2.5)
-                        )
-                        .overlay {
-                            Text(title)
-                                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 7)
-                                .background(
-                                    Capsule(style: .continuous)
-                                        .fill(Color.black.opacity(0.45))
-                                )
-                        }
-                        .frame(width: rect.width, height: rect.height)
-                        .position(x: rect.midX, y: rect.midY)
-                        .animation(.spring(response: 0.18, dampingFraction: 0.85), value: rect)
+                    StyledSnapPreview(
+                        title: title,
+                        style: state.style,
+                        accent: state.accent,
+                        cornerRadius: state.cornerRadius,
+                        baseOpacity: state.overlayOpacity
+                    )
+                    .frame(width: rect.width, height: rect.height)
+                    .position(x: rect.midX, y: rect.midY)
+                    .animation(
+                        state.animateOverlays ? .spring(response: 0.18, dampingFraction: 0.85) : nil,
+                        value: rect
+                    )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .ignoresSafeArea()
-    }
-}
-
-private struct ZoneOverlayTile: View {
-    let number: Int
-    let name: String
-    let isHighlighted: Bool
-    let showNumber: Bool
-    let baseOpacity: Double
-
-    var body: some View {
-        let clampedOpacity = min(0.75, max(0.12, baseOpacity))
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(
-                isHighlighted
-                    ? Color.accentColor.opacity(min(0.55, clampedOpacity + 0.18))
-                    : Color.black.opacity(clampedOpacity)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(
-                        isHighlighted ? Color.accentColor : Color.white.opacity(0.45),
-                        lineWidth: isHighlighted ? 3 : 1.5
-                    )
-            )
-            .overlay {
-                if showNumber {
-                    VStack(spacing: 4) {
-                        Text("\(number)")
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.45), radius: 4, y: 1)
-
-                        if !name.isEmpty {
-                            Text(name)
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.9))
-                                .shadow(color: .black.opacity(0.45), radius: 3, y: 1)
-                        }
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(isHighlighted ? Color.accentColor.opacity(0.85) : Color.black.opacity(0.35))
-                    )
-                }
-            }
     }
 }

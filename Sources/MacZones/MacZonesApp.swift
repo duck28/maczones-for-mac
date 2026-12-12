@@ -38,7 +38,9 @@ final class EditorWindowController {
         newWindow.title = "MacZones — Layout Editor"
         newWindow.setContentSize(NSSize(width: 960, height: 640))
         newWindow.minSize = NSSize(width: 880, height: 580)
-        newWindow.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        // Full-size content lets the theme background (glass / tint) extend under the title bar.
+        newWindow.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        newWindow.titlebarAppearsTransparent = true
         newWindow.isReleasedWhenClosed = false
         newWindow.center()
         newWindow.makeKeyAndOrderFront(nil)
@@ -73,7 +75,7 @@ final class OnboardingWindowController {
         let newWindow = NSWindow(contentViewController: hostingController)
         newWindow.title = "Welcome to MacZones"
         newWindow.setContentSize(NSSize(width: 560, height: 470))
-        newWindow.styleMask = [.titled, .closable]
+        newWindow.styleMask = [.titled, .closable, .fullSizeContentView]
         newWindow.titlebarAppearsTransparent = true
         newWindow.isReleasedWhenClosed = false
         newWindow.center()

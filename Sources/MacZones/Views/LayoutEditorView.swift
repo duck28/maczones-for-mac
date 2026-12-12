@@ -31,6 +31,8 @@ struct LayoutEditorView: View {
         return manager.config.layouts.first
     }
 
+    private var themeAccent: Color { manager.config.overlayAccent.swiftUIColor }
+
     var body: some View {
         VStack(spacing: 0) {
             topBar
@@ -44,6 +46,7 @@ struct LayoutEditorView: View {
             }
         }
         .frame(minWidth: 880, minHeight: 580)
+        .appTheme(manager.config)
         .onAppear {
             manager.refreshDisplays()
             manager.refreshAccessibilityStatus()
@@ -125,7 +128,7 @@ struct LayoutEditorView: View {
                     } label: {
                         HStack {
                             Image(systemName: "display")
-                                .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                                .foregroundStyle(isSelected ? themeAccent : .secondary)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(display.isPrimary ? "\(display.name) (Main)" : display.name)
                                     .font(.subheadline.weight(isSelected ? .semibold : .regular))
@@ -158,7 +161,7 @@ struct LayoutEditorView: View {
                                 Text("\(layout.zones.count) zones")
                                 if isAssigned {
                                     Text("• Active")
-                                        .foregroundStyle(Color.accentColor)
+                                        .foregroundStyle(themeAccent)
                                 }
                             }
                             .font(.caption2)
@@ -173,7 +176,7 @@ struct LayoutEditorView: View {
                         uiState.selectedLayoutID = layout.id
                         uiState.selectedZoneID = layout.zones.first?.id
                     }
-                    .listRowBackground(isSelected ? Color.accentColor.opacity(0.14) : Color.clear)
+                    .listRowBackground(isSelected ? themeAccent.opacity(0.14) : Color.clear)
                     .contextMenu {
                         if let display = selectedDisplay {
                             Button("Assign to \(display.name)") {
@@ -575,10 +578,7 @@ struct LayoutEditorView: View {
 
                 Picker("Overlay style", selection: Binding(
                     get: { manager.config.overlayStyle },
-                    set: {
-                        manager.config.overlayStyle = $0
-                        manager.saveConfig()
-                    }
+                    set: { manager.setOverlayStyle($0) }
                 )) {
                     ForEach(OverlayStyle.allCases) { style in
                         Text(style.displayName).tag(style)
@@ -587,14 +587,22 @@ struct LayoutEditorView: View {
                 .pickerStyle(.segmented)
 
                 HStack {
+                    Text(manager.config.overlayStyle.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Preview on Screen") { manager.previewOverlayAppearance() }
+                        .controlSize(.small)
+                }
+
+                HStack {
                     Text("Highlight accent")
                     Spacer()
                     HStack(spacing: 8) {
                         ForEach(OverlayAccent.allCases) { accent in
                             let selected = manager.config.overlayAccent == accent
                             Button {
-                                manager.config.overlayAccent = accent
-                                manager.saveConfig()
+                                manager.setOverlayAccent(accent)
                             } label: {
                                 Circle()
                                     .fill(accent.swiftUIColor)
@@ -764,7 +772,7 @@ struct LayoutEditorView: View {
         case .updateAvailable(let update):
             Text("MacZones \(update.version.description) is available")
                 .font(.caption.weight(.medium))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(themeAccent)
         case .failed(let message):
             Text(message)
                 .font(.caption)
@@ -988,6 +996,7 @@ private struct InteractiveZoneCanvas: View {
 }
 
 private struct ZoneEditorTile: View {
+    @Environment(\.themeAccent) private var themeAccent
     let number: Int
     let name: String
     let isSelected: Bool
@@ -1003,11 +1012,11 @@ private struct ZoneEditorTile: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(isSelected ? Color.accentColor.opacity(0.24) : Color.secondary.opacity(0.14))
+                .fill(isSelected ? themeAccent.opacity(0.24) : Color.secondary.opacity(0.14))
                 .overlay(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(
-                            isSelected ? Color.accentColor : Color.primary.opacity(0.28),
+                            isSelected ? themeAccent : Color.primary.opacity(0.28),
                             lineWidth: isSelected ? 2.5 : 1.2
                         )
                 )
@@ -1015,7 +1024,7 @@ private struct ZoneEditorTile: View {
             VStack(spacing: 2) {
                 Text("\(number)")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+                    .foregroundStyle(isSelected ? themeAccent : Color.primary)
                 if !name.isEmpty {
                     Text(name)
                         .font(.caption)
@@ -1030,7 +1039,7 @@ private struct ZoneEditorTile: View {
                 HStack {
                     Spacer()
                     Capsule()
-                        .fill(Color.accentColor)
+                        .fill(themeAccent)
                         .frame(width: 5, height: 26)
                         .padding(.trailing, 3)
                         .contentShape(Rectangle().inset(by: -8))
@@ -1045,7 +1054,7 @@ private struct ZoneEditorTile: View {
                 VStack {
                     Spacer()
                     Capsule()
-                        .fill(Color.accentColor)
+                        .fill(themeAccent)
                         .frame(width: 26, height: 5)
                         .padding(.bottom, 3)
                         .contentShape(Rectangle().inset(by: -8))
@@ -1062,7 +1071,7 @@ private struct ZoneEditorTile: View {
                     HStack {
                         Spacer()
                         Circle()
-                            .fill(Color.accentColor)
+                            .fill(themeAccent)
                             .frame(width: 11, height: 11)
                             .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                             .padding(3)

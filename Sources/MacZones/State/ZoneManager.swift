@@ -280,6 +280,39 @@ final class ZoneManager {
         overlayController.flashPreview(display: display, layout: layout, config: config, durationSeconds: 1.1)
     }
 
+    // MARK: - Overlay Appearance
+
+    func setOverlayStyle(_ style: OverlayStyle) {
+        guard config.overlayStyle != style else { return }
+        config.overlayStyle = style
+        saveConfig()
+        previewOverlayAppearance()
+    }
+
+    func setOverlayAccent(_ accent: OverlayAccent) {
+        guard config.overlayAccent != accent else { return }
+        config.overlayAccent = accent
+        saveConfig()
+        previewOverlayAppearance()
+    }
+
+    /// Flashes the real on-screen overlay (first zone highlighted) on the display under the pointer,
+    /// so appearance changes are visible immediately rather than only on the next drag.
+    func previewOverlayAppearance() {
+        if displays.isEmpty { refreshDisplays() }
+        let mouse = NSEvent.mouseLocation
+        guard let display = displays.first(where: { $0.frameCocoa.contains(mouse) }) ?? displays.first else {
+            return
+        }
+        overlayController.flashPreview(
+            display: display,
+            layout: layout(for: display),
+            config: config,
+            durationSeconds: 1.2,
+            highlightedIndices: [0]
+        )
+    }
+
     @discardableResult
     func createCustomLayout(name: String = "Custom Layout", baseZones: [Zone]? = nil) -> ZoneLayout {
         let zones = baseZones ?? [

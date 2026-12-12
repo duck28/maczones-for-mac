@@ -7,6 +7,8 @@ struct MenuBarView: View {
     @Bindable var uiState: MenuBarUIState
     let openEditor: () -> Void
 
+    private var themeAccent: Color { manager.config.overlayAccent.swiftUIColor }
+
     private var activeDisplay: DisplayDescriptor? {
         if let id = uiState.selectedDisplayID,
            let match = manager.displays.first(where: { $0.id == id }) {
@@ -51,6 +53,7 @@ struct MenuBarView: View {
         }
         .padding(14)
         .frame(width: 360)
+        .appTheme(manager.config, surface: .popover)
         .onAppear {
             manager.refreshDisplays()
             manager.refreshAccessibilityStatus()
@@ -106,7 +109,7 @@ struct MenuBarView: View {
         HStack(spacing: 10) {
             Image(systemName: "arrow.down.circle.fill")
                 .font(.title3)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(themeAccent)
             VStack(alignment: .leading, spacing: 1) {
                 Text("MacZones \(update.version.description) Available")
                     .font(.subheadline.weight(.semibold))
@@ -124,10 +127,10 @@ struct MenuBarView: View {
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(0.11))
+                .fill(themeAccent.opacity(0.11))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.32), lineWidth: 0.75)
+                        .strokeBorder(themeAccent.opacity(0.32), lineWidth: 0.75)
                 )
         )
     }
@@ -194,7 +197,7 @@ struct MenuBarView: View {
                 }
                 .buttonStyle(.borderless)
                 .font(.caption)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(themeAccent)
             }
 
             let columns = [
@@ -215,12 +218,12 @@ struct MenuBarView: View {
                             Text(layout.name)
                                 .font(.caption2.weight(isSelected ? .semibold : .regular))
                                 .lineLimit(1)
-                                .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+                                .foregroundStyle(isSelected ? themeAccent : Color.primary)
                         }
                         .padding(4)
                         .background(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .fill(isSelected ? Color.accentColor.opacity(0.11) : Color.clear)
+                                .fill(isSelected ? themeAccent.opacity(0.11) : Color.clear)
                         )
                     }
                     .buttonStyle(.plain)

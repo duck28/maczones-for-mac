@@ -15,6 +15,8 @@ struct OnboardingView: View {
 
     private let totalSteps = 4
 
+    private var themeAccent: Color { manager.config.overlayAccent.swiftUIColor }
+
     var body: some View {
         VStack(spacing: 0) {
             Group {
@@ -52,7 +54,7 @@ struct OnboardingView: View {
                 HStack(spacing: 6) {
                     ForEach(0..<totalSteps, id: \.self) { index in
                         Circle()
-                            .fill(index == uiState.step ? Color.accentColor : Color.primary.opacity(0.18))
+                            .fill(index == uiState.step ? themeAccent : Color.primary.opacity(0.18))
                             .frame(width: 7, height: 7)
                     }
                 }
@@ -77,9 +79,10 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
-            .background(Color(nsColor: .windowBackgroundColor))
+            .background(.bar)
         }
         .frame(width: 560, height: 470)
+        .appTheme(manager.config)
         .onAppear {
             manager.refreshDisplays()
             manager.refreshAccessibilityStatus()
@@ -140,7 +143,7 @@ struct OnboardingView: View {
         VStack(spacing: 18) {
             Image(systemName: manager.accessibilityTrusted ? "checkmark.shield.fill" : "hand.raised.circle.fill")
                 .font(.system(size: 52))
-                .foregroundStyle(manager.accessibilityTrusted ? Color.green : Color.accentColor)
+                .foregroundStyle(manager.accessibilityTrusted ? Color.green : themeAccent)
 
             VStack(spacing: 6) {
                 Text("Enable Accessibility Access")
@@ -224,17 +227,17 @@ struct OnboardingView: View {
                             Text(layout.name)
                                 .font(.caption.weight(isSelected ? .semibold : .regular))
                                 .lineLimit(1)
-                                .foregroundStyle(isSelected ? Color.accentColor : .primary)
+                                .foregroundStyle(isSelected ? themeAccent : .primary)
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity)
                         .background(
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(isSelected ? Color.accentColor.opacity(0.1) : Color.primary.opacity(0.035))
+                                .fill(isSelected ? themeAccent.opacity(0.1) : Color.primary.opacity(0.035))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .strokeBorder(
-                                            isSelected ? Color.accentColor : Color.primary.opacity(0.08),
+                                            isSelected ? themeAccent : Color.primary.opacity(0.08),
                                             lineWidth: isSelected ? 1.5 : 1
                                         )
                                 )
@@ -251,10 +254,7 @@ struct OnboardingView: View {
 
                 Picker("Overlay Style", selection: Binding(
                     get: { manager.config.overlayStyle },
-                    set: {
-                        manager.config.overlayStyle = $0
-                        manager.saveConfig()
-                    }
+                    set: { manager.setOverlayStyle($0) }
                 )) {
                     ForEach(OverlayStyle.allCases) { style in
                         Text(style.displayName).tag(style)
@@ -276,8 +276,7 @@ struct OnboardingView: View {
                 ForEach(OverlayAccent.allCases) { accent in
                     let selected = manager.config.overlayAccent == accent
                     Button {
-                        manager.config.overlayAccent = accent
-                        manager.saveConfig()
+                        manager.setOverlayAccent(accent)
                     } label: {
                         Circle()
                             .fill(accent.swiftUIColor)
@@ -386,7 +385,7 @@ struct OnboardingView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.title3)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(themeAccent)
                 .frame(width: 26, alignment: .center)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
