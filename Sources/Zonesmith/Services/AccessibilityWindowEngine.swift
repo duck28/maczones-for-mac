@@ -2,7 +2,7 @@ import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
-import MacZonesCore
+import ZonesmithCore
 
 /// Represents an external macOS application window controlled via the Accessibility API.
 struct ManagedWindow {

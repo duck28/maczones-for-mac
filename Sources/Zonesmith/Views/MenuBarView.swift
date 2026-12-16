@@ -1,5 +1,5 @@
 import AppKit
-import MacZonesCore
+import ZonesmithCore
 import SwiftUI
 
 struct MenuBarView: View {
@@ -84,7 +84,7 @@ struct MenuBarView: View {
         HStack(spacing: 10) {
             AppIconBadgeView(size: 32)
             VStack(alignment: .leading, spacing: 1) {
-                Text("MacZones")
+                Text("Zonesmith")
                     .font(.system(.headline, design: .rounded))
                 Text("Edges snap • Hold \(manager.config.dragActivationModifier.symbol) for custom zones")
                     .font(.caption)
@@ -111,7 +111,7 @@ struct MenuBarView: View {
                 .font(.title3)
                 .foregroundStyle(themeAccent)
             VStack(alignment: .leading, spacing: 1) {
-                Text("MacZones \(update.version.description) Available")
+                Text("Zonesmith \(update.version.description) Available")
                     .font(.subheadline.weight(.semibold))
                 Text("A newer release is ready on GitHub.")
                     .font(.caption)
@@ -140,7 +140,7 @@ struct MenuBarView: View {
             Label("Accessibility Permission Required", systemImage: "exclamationmark.triangle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.orange)
-            Text("Enable MacZones in Accessibility Settings to snap windows. If already listed after an update, remove it (−) and re-add it.")
+            Text("Enable Zonesmith in Accessibility Settings to snap windows. If already listed after an update, remove it (−) and re-add it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -329,7 +329,7 @@ struct MenuBarView: View {
                     set: { manager.setShowMenuBarIcon($0) }
                 )
             )
-            .help("When hidden, press ⌃⌥⇧E or reopen MacZones from Spotlight to open Settings.")
+            .help("When hidden, press ⌃⌥⇧E or reopen Zonesmith from Spotlight to open Settings.")
 
             if manager.launchAtLoginRequiresApproval {
                 Button("Approve in Login Items…") {
@@ -381,7 +381,7 @@ struct MenuBarView: View {
     }
 }
 
-/// Reusable MacZones app logo badge (renders the bundled AppIcon when available, with vector fallback).
+/// Reusable Zonesmith app logo badge (renders the bundled AppIcon when available, with vector fallback).
 struct AppIconBadgeView: View {
     let size: CGFloat
 

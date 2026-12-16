@@ -1,5 +1,5 @@
 import AppKit
-import MacZonesCore
+import ZonesmithCore
 import SwiftUI
 
 enum OverlayDisplayMode: Equatable {

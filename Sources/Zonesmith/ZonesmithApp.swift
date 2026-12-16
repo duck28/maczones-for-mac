@@ -1,5 +1,5 @@
 import AppKit
-import MacZonesCore
+import ZonesmithCore
 import SwiftUI
 
 @Observable
@@ -35,7 +35,7 @@ final class EditorWindowController {
             rootView: LayoutEditorView(manager: manager, uiState: editorState)
         )
         let newWindow = NSWindow(contentViewController: hostingController)
-        newWindow.title = "MacZones — Layout Editor"
+        newWindow.title = "Zonesmith — Layout Editor"
         newWindow.setContentSize(NSSize(width: 960, height: 640))
         newWindow.minSize = NSSize(width: 880, height: 580)
         // Full-size content lets the theme background (glass / tint) extend under the title bar.
@@ -73,7 +73,7 @@ final class OnboardingWindowController {
         }
         let hostingController = NSHostingController(rootView: view)
         let newWindow = NSWindow(contentViewController: hostingController)
-        newWindow.title = "Welcome to MacZones"
+        newWindow.title = "Welcome to Zonesmith"
         newWindow.setContentSize(NSSize(width: 560, height: 470))
         newWindow.styleMask = [.titled, .closable, .fullSizeContentView]
         newWindow.titlebarAppearsTransparent = true
@@ -91,7 +91,7 @@ final class OnboardingWindowController {
 }
 
 @MainActor
-final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
+final class ZonesmithAppDelegate: NSObject, NSApplicationDelegate {
     private let manager: ZoneManager
     private let editorController = EditorWindowController()
     private let onboardingController = OnboardingWindowController()
@@ -107,7 +107,7 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
         self.isSelfTestMode = selfTest
         if selfTest {
             let tempConfig = FileManager.default.temporaryDirectory
-                .appendingPathComponent("MacZones-SelfTest-\(UUID().uuidString)/config.json")
+                .appendingPathComponent("Zonesmith-SelfTest-\(UUID().uuidString)/config.json")
             self.manager = ZoneManager(store: ConfigStore(fileURL: tempConfig), autoStartServices: false)
         } else {
             self.manager = ZoneManager(autoStartServices: false)
@@ -159,7 +159,7 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
         manager.stopServices()
     }
 
-    /// Reopening MacZones from Spotlight or /Applications brings up the Layout Editor & Settings,
+    /// Reopening Zonesmith from Spotlight or /Applications brings up the Layout Editor & Settings,
     /// ensuring users can always access settings even when the menu bar icon is hidden.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         editorController.show(manager: manager)
@@ -171,7 +171,7 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
     private func setupStatusBarItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
-            let image = NSImage(systemSymbolName: "rectangle.3.group", accessibilityDescription: "MacZones")
+            let image = NSImage(systemSymbolName: "rectangle.3.group", accessibilityDescription: "Zonesmith")
             image?.isTemplate = true
             button.image = image
             button.action = #selector(togglePopover(_:))
@@ -228,7 +228,7 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: - Live Runtime Self-Test (`MacZones --self-test`)
+    // MARK: - Live Runtime Self-Test (`Zonesmith --self-test`)
 
     private func runAutomatedSelfTest() {
         var failures: [String] = []
@@ -312,11 +312,11 @@ final class MacZonesAppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-enum MacZonesEntryPoint {
+enum ZonesmithEntryPoint {
     static func main() {
         MainActor.assumeIsolated {
             let app = NSApplication.shared
-            let delegate = MacZonesAppDelegate()
+            let delegate = ZonesmithAppDelegate()
             app.delegate = delegate
             withExtendedLifetime(delegate) {
                 app.run()

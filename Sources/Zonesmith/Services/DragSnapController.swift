@@ -1,7 +1,7 @@
 import AppKit
 import CoreGraphics
 import Foundation
-import MacZonesCore
+import ZonesmithCore
 
 /// Monitors global mouse drags + modifier keys for both FancyZones (modifier drag)
 /// and Magnet-style edge/corner snapping (unmodified screen-edge drag).

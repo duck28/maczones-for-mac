@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>MacZones</string>
+	<string>Zonesmith</string>
 	<key>CFBundleExecutable</key>
-	<string>MacZones</string>
+	<string>Zonesmith</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.rollando.maczones</string>
+	<string>dev.rollando.zonesmith</string>
 	<key>CFBundleName</key>
-	<string>MacZones</string>
+	<string>Zonesmith</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,7 +25,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAccessibilityUsageDescription</key>
-	<string>MacZones uses Accessibility access to detect window drags and snap windows into custom screen zones.</string>
+	<string>Zonesmith uses Accessibility access to detect window drags and snap windows into custom screen zones.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSPrincipalClass</key>

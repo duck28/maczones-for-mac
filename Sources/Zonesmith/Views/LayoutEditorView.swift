@@ -1,4 +1,4 @@
-import MacZonesCore
+import ZonesmithCore
 import SwiftUI
 
 enum EditorTab: String, CaseIterable, Identifiable {
@@ -64,7 +64,7 @@ struct LayoutEditorView: View {
         HStack {
             HStack(spacing: 8) {
                 AppIconBadgeView(size: 26)
-                Text("MacZones")
+                Text("Zonesmith")
                     .font(.title3.weight(.semibold))
             }
 
@@ -461,7 +461,7 @@ struct LayoutEditorView: View {
     private var settingsView: some View {
         Form {
             Section("General & Startup") {
-                Toggle("Launch MacZones automatically at login", isOn: Binding(
+                Toggle("Launch Zonesmith automatically at login", isOn: Binding(
                     get: { manager.launchAtLoginEnabled },
                     set: { manager.setLaunchAtLogin($0) }
                 ))
@@ -485,7 +485,7 @@ struct LayoutEditorView: View {
                 ))
 
                 if !manager.config.showMenuBarIcon {
-                    Text("When hidden, press ⌃⌥⇧E or open MacZones from Spotlight / Applications anytime to return to Settings.")
+                    Text("When hidden, press ⌃⌥⇧E or open Zonesmith from Spotlight / Applications anytime to return to Settings.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -758,7 +758,7 @@ struct LayoutEditorView: View {
     private var updateStatusCaption: some View {
         switch manager.updateChecker.state {
         case .idle:
-            Text("Checks GitHub Releases (duck28/maczones-for-mac)")
+            Text("Checks GitHub Releases (duck28/zonesmith-for-mac)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         case .checking:
@@ -770,7 +770,7 @@ struct LayoutEditorView: View {
                 .font(.caption)
                 .foregroundStyle(.green)
         case .updateAvailable(let update):
-            Text("MacZones \(update.version.description) is available")
+            Text("Zonesmith \(update.version.description) is available")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(themeAccent)
         case .failed(let message):

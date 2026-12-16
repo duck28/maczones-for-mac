@@ -1,5 +1,5 @@
 import AppKit
-import MacZonesCore
+import ZonesmithCore
 import SwiftUI
 
 extension OverlayAccent {
@@ -392,7 +392,7 @@ extension View {
 }
 
 extension EnvironmentValues {
-    /// The accent chosen in MacZones' appearance settings. Use instead of `Color.accentColor`,
+    /// The accent chosen in Zonesmith' appearance settings. Use instead of `Color.accentColor`,
     /// which ignores `.tint` and always reflects the system accent.
     var themeAccent: Color {
         get { self[ThemeAccentKey.self] }

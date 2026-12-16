@@ -1,4 +1,4 @@
-import MacZonesCore
+import ZonesmithCore
 import SwiftUI
 
 @Observable
@@ -69,7 +69,7 @@ struct OnboardingView: View {
                     .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Start Using MacZones") {
+                    Button("Start Using Zonesmith") {
                         finishOnboarding()
                     }
                     .buttonStyle(.borderedProminent)
@@ -98,7 +98,7 @@ struct OnboardingView: View {
                 .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
 
             VStack(spacing: 6) {
-                Text("Welcome to MacZones")
+                Text("Welcome to Zonesmith")
                     .font(.system(size: 24, weight: .bold, design: .rounded))
                 Text("Precision window snapping and custom layouts, built natively for macOS.")
                     .font(.body)
@@ -148,7 +148,7 @@ struct OnboardingView: View {
             VStack(spacing: 6) {
                 Text("Enable Accessibility Access")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                Text("macOS requires Accessibility permission so MacZones can detect window drags and move or resize windows. Everything stays 100% local on your Mac.")
+                Text("macOS requires Accessibility permission so Zonesmith can detect window drags and move or resize windows. Everything stays 100% local on your Mac.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -184,7 +184,7 @@ struct OnboardingView: View {
                     .controlSize(.regular)
                 }
 
-                Text("Turn on MacZones in System Settings → Privacy & Security → Accessibility. This screen updates automatically once enabled.")
+                Text("Turn on Zonesmith in System Settings → Privacy & Security → Accessibility. This screen updates automatically once enabled.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -304,7 +304,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("You’re All Set")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                Text("MacZones lives quietly in your menu bar. Configure startup and update preferences below:")
+                Text("Zonesmith lives quietly in your menu bar. Configure startup and update preferences below:")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -317,7 +317,7 @@ struct OnboardingView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Launch at Login")
                             .font(.subheadline.weight(.medium))
-                        Text("Start MacZones automatically whenever you sign in to macOS.")
+                        Text("Start Zonesmith automatically whenever you sign in to macOS.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -333,7 +333,7 @@ struct OnboardingView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Check for Updates Automatically")
                             .font(.subheadline.weight(.medium))
-                        Text("Periodically check GitHub Releases for newer versions of MacZones.")
+                        Text("Periodically check GitHub Releases for newer versions of Zonesmith.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

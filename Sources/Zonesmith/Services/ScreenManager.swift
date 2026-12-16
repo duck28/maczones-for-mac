@@ -1,7 +1,7 @@
 import AppKit
 import CoreGraphics
 import Foundation
-import MacZonesCore
+import ZonesmithCore
 
 /// Snapshot of a connected display with both Cocoa and Quartz coordinate frames.
 struct DisplayDescriptor: Identifiable, Equatable, Sendable {

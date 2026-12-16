@@ -2,28 +2,28 @@
 import PackageDescription
 
 let package = Package(
-    name: "MacZones",
+    name: "Zonesmith",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "MacZones", targets: ["MacZones"]),
-        .library(name: "MacZonesCore", targets: ["MacZonesCore"])
+        .executable(name: "Zonesmith", targets: ["Zonesmith"]),
+        .library(name: "ZonesmithCore", targets: ["ZonesmithCore"])
     ],
     targets: [
         .target(
-            name: "MacZonesCore",
-            path: "Sources/MacZonesCore"
+            name: "ZonesmithCore",
+            path: "Sources/ZonesmithCore"
         ),
         .executableTarget(
-            name: "MacZones",
-            dependencies: ["MacZonesCore"],
-            path: "Sources/MacZones"
+            name: "Zonesmith",
+            dependencies: ["ZonesmithCore"],
+            path: "Sources/Zonesmith"
         ),
         .testTarget(
-            name: "MacZonesCoreTests",
-            dependencies: ["MacZonesCore"],
-            path: "Tests/MacZonesCoreTests"
+            name: "ZonesmithCoreTests",
+            dependencies: ["ZonesmithCore"],
+            path: "Tests/ZonesmithCoreTests"
         )
     ]
 )

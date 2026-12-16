@@ -1,4 +1,4 @@
-# Builds MacZones for Mac when a version tag (v1.0.0) is pushed, attests the disk image
+# Builds Zonesmith for Mac when a version tag (v1.0.0) is pushed, attests the disk image
 # (build provenance), and creates a draft GitHub release to review and publish.
 name: Release
 
@@ -33,26 +33,26 @@ jobs:
       - name: Unit tests
         run: swift test
 
-      - name: Build MacZones.app and MacZones.dmg
+      - name: Build Zonesmith.app and Zonesmith.dmg
         run: |
           xcrun --show-sdk-version
           ./build.sh
 
       - name: Name the disk image
-        run: mv build/MacZones.dmg "build/MacZones-${{ steps.version.outputs.version }}-mac.dmg"
+        run: mv build/Zonesmith.dmg "build/Zonesmith-${{ steps.version.outputs.version }}-mac.dmg"
 
       - name: Generate artifact attestation
         uses: actions/attest@v4
         with:
-          subject-path: build/MacZones-${{ steps.version.outputs.version }}-mac.dmg
+          subject-path: build/Zonesmith-${{ steps.version.outputs.version }}-mac.dmg
 
       - name: Create draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            --title "MacZones for Mac ${{ steps.version.outputs.version }}" \
+            --title "Zonesmith for Mac ${{ steps.version.outputs.version }}" \
             --draft \
             --verify-tag \
             --generate-notes \
-            "build/MacZones-${{ steps.version.outputs.version }}-mac.dmg"
+            "build/Zonesmith-${{ steps.version.outputs.version }}-mac.dmg"

@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import MacZonesCore
+import ZonesmithCore
 
 @Observable
 @MainActor

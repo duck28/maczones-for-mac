@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import MacZonesCore
+import ZonesmithCore
 
 struct AvailableUpdate: Equatable, Sendable {
     let version: SemanticVersion
@@ -18,11 +18,11 @@ enum UpdateCheckState: Equatable, Sendable {
     case failed(String)
 }
 
-/// Checks GitHub Releases (`duck28/maczones-for-mac`) for newer stable versions.
+/// Checks GitHub Releases (`duck28/zonesmith-for-mac`) for newer stable versions.
 @Observable
 @MainActor
 final class UpdateChecker {
-    private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/duck28/maczones-for-mac/releases/latest")!
+    private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/duck28/zonesmith-for-mac/releases/latest")!
     private static let autoCheckIntervalSeconds: TimeInterval = 12 * 60 * 60
 
     private(set) var state: UpdateCheckState = .idle
@@ -73,7 +73,7 @@ final class UpdateChecker {
         var request = URLRequest(url: Self.latestReleaseAPI)
         request.timeoutInterval = 10
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("MacZones/\(currentVersionString)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Zonesmith/\(currentVersionString)", forHTTPHeaderField: "User-Agent")
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)

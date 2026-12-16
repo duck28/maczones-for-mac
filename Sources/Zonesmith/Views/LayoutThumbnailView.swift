@@ -1,4 +1,4 @@
-import MacZonesCore
+import ZonesmithCore
 import SwiftUI
 
 /// Compact visual preview of a `ZoneLayout`.

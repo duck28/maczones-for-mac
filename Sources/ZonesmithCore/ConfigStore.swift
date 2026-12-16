@@ -11,9 +11,22 @@ public final class ConfigStore: Sendable {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
             self.fileURL = appSupport
-                .appendingPathComponent("MacZones", isDirectory: true)
+                .appendingPathComponent("Zonesmith", isDirectory: true)
                 .appendingPathComponent("config.json")
+            Self.migrateLegacyConfig(
+                from: appSupport.appendingPathComponent("MacZones", isDirectory: true).appendingPathComponent("config.json"),
+                to: self.fileURL
+            )
         }
+    }
+
+    /// The app was called MacZones before it was renamed. Copies its configuration to the new location
+    /// once, when no Zonesmith configuration exists yet. The old file is left in place.
+    static func migrateLegacyConfig(from legacyURL: URL, to newURL: URL) {
+        let fm = FileManager.default
+        guard !fm.fileExists(atPath: newURL.path), fm.fileExists(atPath: legacyURL.path) else { return }
+        try? fm.createDirectory(at: newURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? fm.copyItem(at: legacyURL, to: newURL)
     }
 
     public func load() -> AppConfiguration {

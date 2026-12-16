@@ -17,14 +17,14 @@ enum LaunchAtLoginManager {
         status == .requiresApproval
     }
 
-    /// Registers or unregisters MacZones as a login item. Returns an optional user-facing status/error message.
+    /// Registers or unregisters Zonesmith as a login item. Returns an optional user-facing status/error message.
     @discardableResult
     static func setEnabled(_ enabled: Bool) -> String? {
         do {
             if enabled {
                 try SMAppService.mainApp.register()
                 if SMAppService.mainApp.status == .requiresApproval {
-                    return "Allow MacZones in System Settings → General → Login Items."
+                    return "Allow Zonesmith in System Settings → General → Login Items."
                 }
             } else {
                 try SMAppService.mainApp.unregister()

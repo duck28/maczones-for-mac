@@ -1,10 +1,10 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import MacZonesCore
+@testable import ZonesmithCore
 
-@Suite("MacZones Core Geometry & Config Tests")
-struct MacZonesCoreTests {
+@Suite("Zonesmith Core Geometry & Config Tests")
+struct ZonesmithCoreTests {
     @Test("Cocoa <-> Quartz coordinate conversions round-trip accurately across primary and secondary monitors")
     func coordinateRoundTrip() {
         let primaryHeight: CGFloat = 1080
@@ -127,7 +127,7 @@ struct MacZonesCoreTests {
     @Test("ConfigStore persists and reloads custom layouts and monitor assignments")
     func configStorePersistence() throws {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MacZonesTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("ZonesmithTests-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         let configURL = tempDir.appendingPathComponent("config.json")
@@ -157,6 +157,24 @@ struct MacZonesCoreTests {
         #expect(reloaded.showMenuBarIcon == false)
         #expect(reloaded.edgeSnapEnabled == false)
         #expect(reloaded.arrowKeyMode == .cycleZones)
+    }
+
+    @Test("Config from the MacZones folder is copied once and never overwrites an existing Zonesmith config")
+    func legacyConfigMigration() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let legacy = root.appendingPathComponent("MacZones/config.json")
+        let current = root.appendingPathComponent("Zonesmith/config.json")
+        try FileManager.default.createDirectory(at: legacy.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("legacy".utf8).write(to: legacy)
+
+        ConfigStore.migrateLegacyConfig(from: legacy, to: current)
+        #expect(try String(contentsOf: current, encoding: .utf8) == "legacy")
+        #expect(FileManager.default.fileExists(atPath: legacy.path))
+
+        try Data("current".utf8).write(to: current)
+        ConfigStore.migrateLegacyConfig(from: legacy, to: current)
+        #expect(try String(contentsOf: current, encoding: .utf8) == "current")
     }
 
     @Test("Legacy config JSON decodes cleanly with sensible defaults for new fields")

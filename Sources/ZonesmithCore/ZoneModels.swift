@@ -312,7 +312,7 @@ public enum BuiltInLayouts {
     }
 }
 
-/// Persisted user configuration for MacZones.
+/// Persisted user configuration for Zonesmith.
 public struct AppConfiguration: Codable, Equatable, Sendable {
     public var layouts: [ZoneLayout]
     public var displayAssignments: [String: UUID]
